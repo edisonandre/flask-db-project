@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Contacto</title>
+    <style>
+        /* ======== ESTILO GENERAL ======== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            animation: fondoMovimiento 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes fondoMovimiento {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* ======== FORMULARIO ======== */
+        form {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            width: 370px;
+            backdrop-filter: blur(6px);
+            transform: scale(0.95);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            animation: aparecer 0.8s ease forwards;
+        }
+
+        form:hover {
+            transform: scale(1);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes aparecer {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 6px rgba(37,117,252,0.4);
+            outline: none;
+        }
+
+        textarea {
+            resize: none;
+            height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.4s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #2575fc, #6a11cb);
+        }
+
+        /* ======== MENSAJE ======== */
+        .mensaje {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .mensaje.exito {
+            color: #28a745;
+            animation: aparecerMensaje 0.5s ease forwards;
+        }
+
+        .mensaje.error {
+            color: #dc3545;
+            animation: aparecerMensaje 0.5s ease forwards;
+        }
+
+        @keyframes aparecerMensaje {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <form id="contactoForm">
+        <h2>📬 Formulario de Contacto</h2>
+        <input type="text" id="nombre" name="nombre" placeholder="Nombre" required>
+        <input type="text" id="apellido" name="apellido" placeholder="Apellido" required>
+        <input type="text" id="direccion" name="direccion" placeholder="Dirección" required>
+        <input type="tel" id="telefono" name="telefono" placeholder="Teléfono (solo números)" required pattern="[0-9]{7,15}">
+        <input type="email" id="correo" name="correo" placeholder="Correo electrónico" required>
+        <textarea id="mensaje" name="mensaje" placeholder="Escribe tu mensaje aquí..." required></textarea>
+        <button type="submit">Enviar</button>
+        <div id="alerta" class="mensaje"></div>
+    </form>
+
+    <script>
+        document.getElementById('contactoForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = {
+                nombre: document.getElementById('nombre').value.trim(),
+                apellido: document.getElementById('apellido').value.trim(),
+                direccion: document.getElementById('direccion').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                correo: document.getElementById('correo').value.trim(),
+                mensaje: document.getElementById('mensaje').value.trim()
+            };
+
+            const alertaDiv = document.getElementById('alerta');
+
+            try {
+                const response = await fetch('/dato', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alertaDiv.className = 'mensaje exito';
+                    alertaDiv.textContent = '✅ Datos cargados correctamente';
+                    alertaDiv.style.display = 'block';
+                    alertaDiv.style.opacity = '1';
+                    document.getElementById('contactoForm').reset();
+                } else {
+                    alertaDiv.className = 'mensaje error';
+                    alertaDiv.textContent = '❌ Error al guardar los datos';
+                    alertaDiv.style.display = 'block';
+                    alertaDiv.style.opacity = '1';
+                }
+
+            } catch (error) {
+                alertaDiv.className = 'mensaje error';
+                alertaDiv.textContent = '⚠️ Error de conexión con el servidor';
+                alertaDiv.style.display = 'block';
+                alertaDiv.style.opacity = '1';
+            }
+
+            // Oculta el mensaje después de 4 segundos
+            setTimeout(() => {
+                alertaDiv.style.opacity = '0';
+                setTimeout(() => alertaDiv.style.display = 'none', 600);
+            }, 4000);
+        });
+    </script>
+</body>
+</html>
